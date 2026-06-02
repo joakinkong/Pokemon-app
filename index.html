@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport: imprescindible para que el responsive funcione en mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokédex · Favoritos</title>
+
+  <!-- Tipografías: Silkscreen (pixel, para acentos retro) + Nunito (cuerpo legible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER: barra superior estilo Pokédex ===== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <!-- "lente" decorativa de la Pokédex -->
+      <div class="lens" aria-hidden="true">
+        <span class="lens__glare"></span>
+      </div>
+      <div class="led led--red" aria-hidden="true"></div>
+      <div class="led led--yellow" aria-hidden="true"></div>
+      <div class="led led--green" aria-hidden="true"></div>
+
+      <h1 class="brand">Poké<span>dex</span></h1>
+    </div>
+  </header>
+
+  <!-- ===== CONTROLES: búsqueda + filtro de favoritos ===== -->
+  <section class="controls">
+    <div class="controls__inner">
+      <!-- Buscador por nombre o número -->
+      <div class="search">
+        <input
+          id="search-input"
+          class="search__input"
+          type="search"
+          inputmode="search"
+          placeholder="Buscá por nombre o número (ej: pikachu, 25)"
+          autocomplete="off"
+          aria-label="Buscar Pokémon"
+        />
+        <button id="search-clear" class="search__clear" aria-label="Limpiar búsqueda" hidden>✕</button>
+      </div>
+
+      <!-- Toggle: ver solamente los favoritos -->
+      <button id="fav-toggle" class="favbtn" aria-pressed="false">
+        <span class="favbtn__star">★</span>
+        <span class="favbtn__label">Favoritos</span>
+        <span id="fav-count" class="favbtn__count">0</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="container">
+
+    <!-- Grilla donde se inyectan las tarjetas -->
+    <div id="grid" class="grid" aria-live="polite"></div>
+
+    <!-- Estado: cargando (skeletons o spinner) -->
+    <div id="loading" class="state state--loading" hidden>
+      <div class="pokeball-spinner" aria-hidden="true"></div>
+      <p>Cargando Pokémon…</p>
+    </div>
+
+    <!-- Estado: error de red / no cargó la página -->
+    <div id="error" class="state state--error" hidden>
+      <p class="state__title">No se pudo cargar la Pokédex 📡</p>
+      <p class="state__msg">Revisá tu conexión e intentá de nuevo.</p>
+      <button id="retry-btn" class="btn">Reintentar</button>
+    </div>
+
+    <!-- Estado: búsqueda sin resultados -->
+    <div id="not-found" class="state state--empty" hidden>
+      <p class="state__title">Pokémon no avistado 🔍</p>
+      <p class="state__msg">No encontramos nada con esa búsqueda.</p>
+    </div>
+
+    <!-- Estado: no hay favoritos todavía -->
+    <div id="no-favs" class="state state--empty" hidden>
+      <p class="state__title">Todavía no tenés favoritos ✨</p>
+      <p class="state__msg">Tocá la estrella de un Pokémon para guardarlo acá.</p>
+    </div>
+
+    <!-- Botón "cargar más" (paginación incremental) -->
+    <div class="loadmore">
+      <button id="load-more" class="btn btn--ghost" hidden>Cargar más</button>
+    </div>
+  </main>
+
+  <!-- ===== MODAL DE DETALLE ===== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <div id="modal-body" class="modal__body">
+        <!-- contenido inyectado por JS -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

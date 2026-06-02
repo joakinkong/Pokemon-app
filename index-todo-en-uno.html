@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport: imprescindible para que el responsive funcione en mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokédex · Favoritos</title>
+
+  <!-- Tipografías: Silkscreen (pixel, para acentos retro) + Nunito (cuerpo legible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+/* =====================================================================
+   styles.css — Estilos de la Pokédex
+   Estética: "Pokédex retro" — rojo señal, detalles tipo dispositivo,
+   acentos pixelados (Silkscreen) y cuerpo redondeado (Nunito).
+   ===================================================================== */
+
+/* ---------- Variables de tema ---------- */
+:root {
+  --rojo: #dc0a2d;          /* rojo Pokédex */
+  --rojo-osc: #a80821;
+  --tinta: #1b1b22;         /* texto principal */
+  --papel: #f2f2f4;         /* fondo general */
+  --tarjeta: #ffffff;
+  --borde: #e3e3e8;
+  --sombra: 0 6px 0 rgba(0,0,0,.06), 0 10px 24px rgba(0,0,0,.08);
+  --amarillo: #ffcb05;      /* amarillo Pokémon (estrella favoritos) */
+  --radio: 16px;
+}
+
+/* ---------- Reset mínimo ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--tinta);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(0,0,0,.05) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--papel);
+  min-height: 100vh;
+}
+
+/* =====================================================================
+   HEADER — barra estilo carcasa de Pokédex
+   ===================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, var(--rojo), var(--rojo-osc));
+  border-bottom: 4px solid #7a0517;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+.topbar__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* "lente" grande de la izquierda */
+.lens {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #8ed0ff, #1a78d6 60%, #0b3c75);
+  border: 4px solid #fff;
+  position: relative;
+  flex-shrink: 0;
+}
+.lens__glare {
+  position: absolute;
+  top: 7px; left: 8px;
+  width: 12px; height: 12px;
+  background: rgba(255,255,255,.85);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+/* lucecitas */
+.led { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); flex-shrink: 0; }
+.led--red    { background: #ff5b5b; }
+.led--yellow { background: #ffd24a; }
+.led--green  { background: #58d68d; }
+
+.brand {
+  font-family: "Silkscreen", monospace;
+  color: #fff;
+  margin: 0 0 0 auto;
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.25);
+}
+.brand span { color: var(--amarillo); }
+
+/* =====================================================================
+   CONTROLES — búsqueda + favoritos
+   ===================================================================== */
+.controls {
+  position: sticky;
+  top: 78px;
+  z-index: 15;
+  background: var(--papel);
+  padding: 14px 0;
+}
+.controls__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.search { position: relative; flex: 1; }
+.search__input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 13px 40px 13px 16px;
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  background: #fff;
+  outline: none;
+  transition: box-shadow .15s, transform .05s;
+}
+.search__input:focus { box-shadow: 0 0 0 4px rgba(220,10,45,.18); }
+.search__clear {
+  position: absolute;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  border: 0; background: transparent;
+  font-size: 1.1rem; cursor: pointer;
+  color: #888; padding: 6px;
+}
+
+.favbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: .95rem;
+  padding: 12px 16px;
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .05s, background .15s;
+}
+.favbtn:active { transform: translateY(2px); }
+.favbtn__star { color: #c9c9d2; font-size: 1.1rem; }
+.favbtn[aria-pressed="true"] { background: var(--amarillo); }
+.favbtn[aria-pressed="true"] .favbtn__star { color: var(--tinta); }
+.favbtn__count {
+  background: var(--tinta); color: #fff;
+  border-radius: 999px; padding: 1px 8px;
+  font-size: .8rem; min-width: 22px; text-align: center;
+}
+
+/* =====================================================================
+   CONTENEDOR + GRILLA RESPONSIVE
+   La grilla usa auto-fill + minmax: la cantidad de columnas se ajusta
+   sola al ancho de la pantalla, sin media queries manuales.
+   ===================================================================== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 20px 60px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+/* en pantallas chicas achicamos un poco el mínimo para que entren 2 por fila */
+@media (max-width: 420px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+}
+
+/* =====================================================================
+   TARJETA DE POKÉMON
+   ===================================================================== */
+.card {
+  position: relative;
+  background: var(--tarjeta);
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  padding: 14px 12px 12px;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .12s ease, box-shadow .12s ease;
+  animation: pop .25s ease both;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 rgba(0,0,0,.06), 0 16px 30px rgba(0,0,0,.12); }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+
+/* franja de color suave de fondo según el tipo principal */
+.card__bg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 64%;
+  opacity: .16;
+  z-index: 0;
+}
+.card__num {
+  font-family: "Silkscreen", monospace;
+  font-size: .72rem;
+  color: #9a9aa6;
+  position: relative; z-index: 1;
+}
+.card__img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  position: relative; z-index: 1;
+  image-rendering: auto;
+  transition: transform .15s;
+}
+.card:hover .card__img { transform: scale(1.08); }
+.card__name {
+  text-transform: capitalize;
+  font-weight: 900;
+  font-size: 1.05rem;
+  margin: 4px 0 8px;
+  position: relative; z-index: 1;
+}
+.card__types {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.type {
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
+}
+
+/* estrella de favorito en la tarjeta */
+.card__fav {
+  position: absolute;
+  top: 8px; right: 8px;
+  z-index: 2;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--tinta);
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  color: #c9c9d2;
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: transform .1s, background .15s;
+}
+.card__fav:active { transform: scale(.85); }
+.card__fav.is-fav { background: var(--amarillo); color: var(--tinta); }
+
+/* =====================================================================
+   ESTADOS (cargando / error / vacío)
+   ===================================================================== */
+.state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #555;
+}
+.state__title { font-weight: 900; font-size: 1.25rem; margin: 0 0 6px; }
+.state__msg { margin: 0 0 16px; }
+
+/* spinner con forma de pokébola */
+.pokeball-spinner {
+  width: 56px; height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background:
+    linear-gradient(#ff1f3d 0 50%, #fff 50% 100%);
+  border: 4px solid var(--tinta);
+  position: relative;
+  animation: spin 1s linear infinite;
+}
+.pokeball-spinner::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 50%;
+  height: 4px; background: var(--tinta);
+  transform: translateY(-50%);
+}
+.pokeball-spinner::after {
+  content: "";
+  position: absolute; top: 50%; left: 50%;
+  width: 16px; height: 16px;
+  background: #fff;
+  border: 4px solid var(--tinta);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =====================================================================
+   BOTONES
+   ===================================================================== */
+.btn {
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 12px 22px;
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--rojo);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .05s, filter .15s;
+}
+.btn:active { transform: translateY(2px); }
+.btn:hover { filter: brightness(1.05); }
+.btn--ghost { background: #fff; color: var(--tinta); }
+.loadmore { text-align: center; margin-top: 28px; }
+
+/* =====================================================================
+   MODAL DE DETALLE
+   ===================================================================== */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; }
+/* IMPORTANTE: una regla de display en el CSS pisa al atributo [hidden] del
+   navegador. Sin esto, el modal queda siempre visible (overlay gris que
+   tapa toda la pantalla y bloquea los clics). */
+.modal[hidden] { display: none; }
+.modal__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.modal__card {
+  position: relative;
+  background: #fff;
+  border: 4px solid var(--tinta);
+  border-radius: 22px;
+  width: min(440px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  animation: slideup .25s ease;
+}
+@keyframes slideup { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal__close {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid var(--tinta); background: #fff;
+  font-size: 1rem; cursor: pointer;
+}
+.modal__body { padding: 0; }
+
+.detail__hero {
+  padding: 30px 20px 16px;
+  text-align: center;
+  position: relative;
+}
+.detail__num { font-family: "Silkscreen", monospace; font-size: .85rem; opacity: .7; color: #fff; }
+.detail__img { width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.detail__name { text-transform: capitalize; font-weight: 900; font-size: 1.7rem; color: #fff; margin: 4px 0 10px; text-shadow: 0 2px 3px rgba(0,0,0,.3); }
+.detail__types { display: flex; gap: 8px; justify-content: center; }
+.detail__info { padding: 20px; }
+.detail__desc { font-size: 1.05rem; line-height: 1.5; margin: 0 0 18px; }
+.detail__stats { display: flex; gap: 18px; justify-content: center; border-top: 2px dashed var(--borde); padding-top: 16px; }
+.detail__stat { text-align: center; }
+.detail__stat b { display: block; font-size: 1.2rem; }
+.detail__stat span { font-size: .8rem; color: #888; }
+.detail__favbtn {
+  width: 100%; margin-top: 18px;
+  font-family: inherit; font-weight: 800; font-size: 1rem;
+  padding: 13px; border-radius: var(--radio);
+  border: 3px solid var(--tinta); cursor: pointer;
+  background: #fff; transition: background .15s;
+}
+.detail__favbtn.is-fav { background: var(--amarillo); }
+
+/* spinner chico dentro del modal mientras se busca la descripción */
+.mini-spin {
+  width: 26px; height: 26px; margin: 10px auto;
+  border: 3px solid var(--borde); border-top-color: var(--rojo);
+  border-radius: 50%; animation: spin .8s linear infinite;
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER: barra superior estilo Pokédex ===== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <!-- "lente" decorativa de la Pokédex -->
+      <div class="lens" aria-hidden="true">
+        <span class="lens__glare"></span>
+      </div>
+      <div class="led led--red" aria-hidden="true"></div>
+      <div class="led led--yellow" aria-hidden="true"></div>
+      <div class="led led--green" aria-hidden="true"></div>
+
+      <h1 class="brand">Poké<span>dex</span></h1>
+    </div>
+  </header>
+
+  <!-- ===== CONTROLES: búsqueda + filtro de favoritos ===== -->
+  <section class="controls">
+    <div class="controls__inner">
+      <!-- Buscador por nombre o número -->
+      <div class="search">
+        <input
+          id="search-input"
+          class="search__input"
+          type="search"
+          inputmode="search"
+          placeholder="Buscá por nombre o número (ej: pikachu, 25)"
+          autocomplete="off"
+          aria-label="Buscar Pokémon"
+        />
+        <button id="search-clear" class="search__clear" aria-label="Limpiar búsqueda" hidden>✕</button>
+      </div>
+
+      <!-- Toggle: ver solamente los favoritos -->
+      <button id="fav-toggle" class="favbtn" aria-pressed="false">
+        <span class="favbtn__star">★</span>
+        <span class="favbtn__label">Favoritos</span>
+        <span id="fav-count" class="favbtn__count">0</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="container">
+
+    <!-- Grilla donde se inyectan las tarjetas -->
+    <div id="grid" class="grid" aria-live="polite"></div>
+
+    <!-- Estado: cargando (skeletons o spinner) -->
+    <div id="loading" class="state state--loading" hidden>
+      <div class="pokeball-spinner" aria-hidden="true"></div>
+      <p>Cargando Pokémon…</p>
+    </div>
+
+    <!-- Estado: error de red / no cargó la página -->
+    <div id="error" class="state state--error" hidden>
+      <p class="state__title">No se pudo cargar la Pokédex 📡</p>
+      <p class="state__msg">Revisá tu conexión e intentá de nuevo.</p>
+      <button id="retry-btn" class="btn">Reintentar</button>
+    </div>
+
+    <!-- Estado: búsqueda sin resultados -->
+    <div id="not-found" class="state state--empty" hidden>
+      <p class="state__title">Pokémon no avistado 🔍</p>
+      <p class="state__msg">No encontramos nada con esa búsqueda.</p>
+    </div>
+
+    <!-- Estado: no hay favoritos todavía -->
+    <div id="no-favs" class="state state--empty" hidden>
+      <p class="state__title">Todavía no tenés favoritos ✨</p>
+      <p class="state__msg">Tocá la estrella de un Pokémon para guardarlo acá.</p>
+    </div>
+
+    <!-- Botón "cargar más" (paginación incremental) -->
+    <div class="loadmore">
+      <button id="load-more" class="btn btn--ghost" hidden>Cargar más</button>
+    </div>
+  </main>
+
+  <!-- ===== MODAL DE DETALLE ===== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <div id="modal-body" class="modal__body">
+        <!-- contenido inyectado por JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* =====================================================================
+   app.js — Lógica de la Pokédex
+   Bloques:
+     1) CONFIG        constantes y colores de tipos
+     2) ESTADO        variables de estado de la app
+     3) STORAGE       favoritos en localStorage (con fallback a memoria)
+     4) API           llamadas a la PokéAPI + manejo de errores
+     5) RENDER        construir tarjetas y pintar la grilla
+     6) MODAL         detalle de un Pokémon (descripción on-demand)
+     7) ESTADOS UI    mostrar/ocultar loading, error, vacíos
+     8) EVENTOS       búsqueda, cargar más, favoritos, reintentar
+     9) INIT          arranque
+   ===================================================================== */
+
+
+/* =====================================================================
+   1) CONFIG
+   ===================================================================== */
+const API = "https://pokeapi.co/api/v2";
+const PAGE_SIZE = 24;            // cuántos se cargan por tanda
+const MAX_POKEMON = 1025;        // tope aproximado de la dex nacional
+
+// Colores oficiales por tipo (para las "chapitas")
+const TYPE_COLORS = {
+  normal: "#A8A77A", fire: "#EE8130", water: "#6390F0", electric: "#F7D02C",
+  grass: "#7AC74C", ice: "#96D9D6", fighting: "#C22E28", poison: "#A33EA1",
+  ground: "#E2BF65", flying: "#A98FF3", psychic: "#F95587", bug: "#A6B91A",
+  rock: "#B6A136", ghost: "#735797", dragon: "#6F35FC", dark: "#705746",
+  steel: "#B7B7CE", fairy: "#D685AD",
+};
+
+// Traducción de tipos al español (solo para mostrar)
+const TYPE_ES = {
+  normal: "normal", fire: "fuego", water: "agua", electric: "eléctrico",
+  grass: "planta", ice: "hielo", fighting: "lucha", poison: "veneno",
+  ground: "tierra", flying: "volador", psychic: "psíquico", bug: "bicho",
+  rock: "roca", ghost: "fantasma", dragon: "dragón", dark: "siniestro",
+  steel: "acero", fairy: "hada",
+};
+
+
+/* =====================================================================
+   2) ESTADO
+   ===================================================================== */
+let offset = 0;            // desde qué índice pedir la próxima tanda
+let favsOnly = false;      // ¿estamos mostrando solo favoritos?
+let loadedIds = new Set(); // ids ya pintados (evita duplicados)
+
+// Atajos al DOM
+const $ = (sel) => document.querySelector(sel);
+const grid       = $("#grid");
+const elLoading  = $("#loading");
+const elError    = $("#error");
+const elNotFound = $("#not-found");
+const elNoFavs   = $("#no-favs");
+const btnMore    = $("#load-more");
+const btnRetry   = $("#retry-btn");
+const input      = $("#search-input");
+const btnClear   = $("#search-clear");
+const favToggle  = $("#fav-toggle");
+const favCount   = $("#fav-count");
+const modal      = $("#modal");
+const modalBody  = $("#modal-body");
+
+
+/* =====================================================================
+   3) STORAGE — Favoritos
+   Guardamos datos mínimos de cada favorito ({id,name,sprite,types}) para
+   poder renderizar la vista de favoritos sin volver a pegarle a la API.
+   Si localStorage no está disponible (modo incógnito / entorno bloqueado),
+   caemos a un array en memoria para que la app NO se rompa.
+   ===================================================================== */
+const STORAGE_KEY = "pokedex_favs";
+let memoryFallback = [];      // se usa solo si localStorage falla
+let usingMemory = false;
+
+function readFavs() {
+  if (usingMemory) return [...memoryFallback];
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch (e) {
+    // localStorage no disponible -> pasamos a memoria
+    usingMemory = true;
+    return [...memoryFallback];
+  }
+}
+
+function writeFavs(list) {
+  if (usingMemory) { memoryFallback = list; return; }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch (e) {
+    usingMemory = true;
+    memoryFallback = list;
+  }
+}
+
+function isFav(id) {
+  return readFavs().some((f) => f.id === id);
+}
+
+// Agrega o quita un favorito; devuelve el nuevo estado (true = quedó fav)
+function toggleFav(poke) {
+  let favs = readFavs();
+  const exists = favs.some((f) => f.id === poke.id);
+  if (exists) {
+    favs = favs.filter((f) => f.id !== poke.id);
+  } else {
+    favs.push({ id: poke.id, name: poke.name, sprite: poke.sprite, types: poke.types });
+  }
+  writeFavs(favs);
+  updateFavCount();
+  return !exists;
+}
+
+function updateFavCount() {
+  favCount.textContent = readFavs().length;
+}
+
+
+/* =====================================================================
+   4) API — llamadas a la PokéAPI
+   Cada función lanza error si la respuesta no es OK, así el catch de quien
+   la llama puede mostrar el estado correspondiente.
+   ===================================================================== */
+
+// Helper genérico de fetch con chequeo de estado
+async function getJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// Trae el detalle de un Pokémon y lo normaliza a la forma que usa la UI
+async function fetchPokemon(idOrName) {
+  const d = await getJSON(`${API}/pokemon/${idOrName}`);
+  return {
+    id: d.id,
+    name: d.name,
+    // sprite "oficial" si existe; si no, el clásico
+    sprite:
+      d.sprites.other?.["official-artwork"]?.front_default ||
+      d.sprites.front_default ||
+      "",
+    types: d.types.map((t) => t.type.name),
+    height: d.height,  // en decímetros
+    weight: d.weight,  // en hectogramos
+  };
+}
+
+// Trae una tanda de Pokémon (lista paginada) y luego sus detalles en paralelo
+async function fetchPage(off, size) {
+  const list = await getJSON(`${API}/pokemon?limit=${size}&offset=${off}`);
+  // pedimos los detalles de todos en paralelo
+  const detalles = await Promise.all(
+    list.results.map((p) => fetchPokemon(p.name))
+  );
+  return detalles;
+}
+
+// Trae la descripción (flavor text) desde el endpoint de "species"
+async function fetchDescription(id) {
+  const sp = await getJSON(`${API}/pokemon-species/${id}`);
+  // buscamos primero una entrada en español; si no hay, en inglés
+  const entries = sp.flavor_text_entries;
+  const es = entries.find((e) => e.language.name === "es");
+  const en = entries.find((e) => e.language.name === "en");
+  const raw = (es || en)?.flavor_text || "Sin descripción disponible.";
+  // los textos traen saltos de línea raros (\n y \f): los limpiamos
+  return raw.replace(/[\n\f\r]/g, " ").trim();
+}
+
+
+/* =====================================================================
+   5) RENDER — tarjetas y grilla
+   ===================================================================== */
+
+// Devuelve el HTML de las "chapitas" de tipo
+function typesHTML(types) {
+  return types
+    .map(
+      (t) =>
+        `<span class="type" style="background:${TYPE_COLORS[t] || "#777"}">${TYPE_ES[t] || t}</span>`
+    )
+    .join("");
+}
+
+// Crea el elemento de una tarjeta a partir de un objeto pokemon
+function createCard(poke) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.dataset.id = poke.id;
+
+  const mainColor = TYPE_COLORS[poke.types[0]] || "#999";
+  const num = String(poke.id).padStart(3, "0");
+
+  card.innerHTML = `
+    <div class="card__bg" style="background:${mainColor}"></div>
+    <button class="card__fav ${isFav(poke.id) ? "is-fav" : ""}"
+            aria-label="Marcar favorito" title="Favorito">★</button>
+    <span class="card__num">N.º ${num}</span>
+    <img class="card__img" src="${poke.sprite}" alt="${poke.name}" loading="lazy" />
+    <h3 class="card__name">${poke.name}</h3>
+    <div class="card__types">${typesHTML(poke.types)}</div>
+  `;
+
+  // click en la tarjeta -> abrir detalle
+  card.addEventListener("click", () => openModal(poke));
+
+  // click en la estrella -> toggle favorito (sin abrir el modal)
+  card.querySelector(".card__fav").addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const nowFav = toggleFav(poke);
+    ev.currentTarget.classList.toggle("is-fav", nowFav);
+    // si estamos en la vista de favoritos y se quitó, sacamos la tarjeta
+    if (favsOnly && !nowFav) {
+      card.remove();
+      if (!grid.children.length) showState("no-favs");
+    }
+  });
+
+  return card;
+}
+
+// Pinta un array de pokemones en la grilla (append o reemplazo)
+function renderCards(pokes, replace = false) {
+  if (replace) { grid.innerHTML = ""; loadedIds.clear(); }
+  pokes.forEach((p) => {
+    if (loadedIds.has(p.id)) return; // evita duplicados
+    loadedIds.add(p.id);
+    grid.appendChild(createCard(p));
+  });
+}
+
+
+/* =====================================================================
+   6) MODAL — detalle con descripción
+   ===================================================================== */
+// Formatea altura (decímetros->m) y peso (hectogramos->kg). "…" mientras carga.
+function fmtHeight(dm) { return dm ? (dm / 10).toFixed(1) + " m" : "…"; }
+function fmtWeight(hg) { return hg ? (hg / 10).toFixed(1) + " kg" : "…"; }
+
+async function openModal(poke) {
+  const mainColor = TYPE_COLORS[poke.types[0]] || "#999";
+  const num = String(poke.id).padStart(3, "0");
+
+  // pintamos lo que ya tenemos; descripción y stats faltantes se cargan luego
+  modalBody.innerHTML = `
+    <div class="detail__hero" style="background:linear-gradient(180deg, ${mainColor}, ${mainColor}cc)">
+      <div class="detail__num">N.º ${num}</div>
+      <img class="detail__img" src="${poke.sprite}" alt="${poke.name}" />
+      <h2 class="detail__name">${poke.name}</h2>
+      <div class="detail__types">${typesHTML(poke.types)}</div>
+    </div>
+    <div class="detail__info">
+      <div id="detail-desc" class="detail__desc"><div class="mini-spin"></div></div>
+      <div class="detail__stats">
+        <div class="detail__stat"><b id="detail-height">${fmtHeight(poke.height)}</b><span>Altura</span></div>
+        <div class="detail__stat"><b id="detail-weight">${fmtWeight(poke.weight)}</b><span>Peso</span></div>
+      </div>
+      <button class="detail__favbtn ${isFav(poke.id) ? "is-fav" : ""}" id="detail-fav">
+        ${isFav(poke.id) ? "★ En favoritos" : "☆ Agregar a favoritos"}
+      </button>
+    </div>
+  `;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden"; // bloquea scroll de fondo
+
+  // botón favorito dentro del modal
+  const favBtn = $("#detail-fav");
+  favBtn.addEventListener("click", () => {
+    const nowFav = toggleFav(poke);
+    favBtn.classList.toggle("is-fav", nowFav);
+    favBtn.textContent = nowFav ? "★ En favoritos" : "☆ Agregar a favoritos";
+    // reflejar el cambio en la tarjeta de la grilla, si está visible
+    const card = grid.querySelector(`.card[data-id="${poke.id}"] .card__fav`);
+    if (card) card.classList.toggle("is-fav", nowFav);
+  });
+
+  // Si faltan altura/peso (caso típico: favorito guardado sin esos datos),
+  // los traemos con un fetch del detalle y actualizamos los números.
+  if (!poke.height || !poke.weight) {
+    fetchPokemon(poke.id)
+      .then((full) => {
+        const h = $("#detail-height"), w = $("#detail-weight");
+        if (h) h.textContent = fmtHeight(full.height);
+        if (w) w.textContent = fmtWeight(full.weight);
+      })
+      .catch(() => {
+        const h = $("#detail-height"), w = $("#detail-weight");
+        if (h && h.textContent === "…") h.textContent = "—";
+        if (w && w.textContent === "…") w.textContent = "—";
+      });
+  }
+
+  // cargamos la descripción (segunda llamada); si falla, mensaje suave
+  try {
+    const desc = await fetchDescription(poke.id);
+    const box = $("#detail-desc");
+    if (box) box.textContent = desc;
+  } catch (e) {
+    const box = $("#detail-desc");
+    if (box) box.textContent = "No pudimos cargar la descripción.";
+  }
+}
+
+function closeModal() {
+  modal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+
+/* =====================================================================
+   7) ESTADOS UI — mostrar uno y ocultar el resto
+   ===================================================================== */
+function hideAllStates() {
+  [elLoading, elError, elNotFound, elNoFavs].forEach((el) => (el.hidden = true));
+}
+function showState(which) {
+  hideAllStates();
+  if (which === "loading")   elLoading.hidden = false;
+  if (which === "error")     elError.hidden = false;
+  if (which === "not-found") elNotFound.hidden = false;
+  if (which === "no-favs")   elNoFavs.hidden = false;
+}
+
+
+/* =====================================================================
+   8) EVENTOS / FLUJOS
+   ===================================================================== */
+
+// --- Cargar la primera tanda (o reintentar tras un error) ---
+async function loadInitial() {
+  hideAllStates();
+  grid.innerHTML = "";
+  loadedIds.clear();
+  offset = 0;
+  btnMore.hidden = true;
+  showState("loading");
+  try {
+    const pokes = await fetchPage(offset, PAGE_SIZE);
+    hideAllStates();
+    renderCards(pokes, true);
+    offset += PAGE_SIZE;
+    btnMore.hidden = offset >= MAX_POKEMON;
+  } catch (e) {
+    // error de red / API caída -> aviso + botón reintentar
+    showState("error");
+  }
+}
+
+// --- Cargar más (paginación) ---
+async function loadMore() {
+  btnMore.disabled = true;
+  btnMore.textContent = "Cargando…";
+  try {
+    const pokes = await fetchPage(offset, PAGE_SIZE);
+    renderCards(pokes);
+    offset += PAGE_SIZE;
+    btnMore.hidden = offset >= MAX_POKEMON;
+  } catch (e) {
+    showState("error"); // si falla, mostramos el error general
+  } finally {
+    btnMore.disabled = false;
+    btnMore.textContent = "Cargar más";
+  }
+}
+
+// --- Buscar por nombre o número ---
+async function doSearch(term) {
+  term = term.trim().toLowerCase();
+  btnClear.hidden = term.length === 0;
+
+  // si el campo queda vacío, volvemos a la grilla normal (o a favoritos)
+  if (!term) {
+    favsOnly ? renderFavs() : loadInitial();
+    return;
+  }
+
+  hideAllStates();
+  grid.innerHTML = "";
+  loadedIds.clear();
+  btnMore.hidden = true;
+  showState("loading");
+
+  try {
+    const poke = await fetchPokemon(term);  // 404 si no existe
+    hideAllStates();
+    renderCards([poke], true);
+  } catch (e) {
+    // no se encontró -> "Pokémon no avistado"
+    showState("not-found");
+  }
+}
+
+// --- Mostrar solo favoritos (desde localStorage, sin red) ---
+function renderFavs() {
+  hideAllStates();
+  btnMore.hidden = true;
+  const favs = readFavs();
+  if (!favs.length) { grid.innerHTML = ""; showState("no-favs"); return; }
+  // los favoritos guardan sprite/types, pero no height/weight:
+  // les ponemos 0 para que el modal no rompa (se ven como 0.0 hasta abrir detalle real)
+  const normalized = favs.map((f) => ({ height: 0, weight: 0, ...f }));
+  renderCards(normalized, true);
+}
+
+// --- Alternar entre "todos" y "solo favoritos" ---
+function toggleFavView() {
+  favsOnly = !favsOnly;
+  favToggle.setAttribute("aria-pressed", String(favsOnly));
+  input.value = "";
+  btnClear.hidden = true;
+  favsOnly ? renderFavs() : loadInitial();
+}
+
+
+/* =====================================================================
+   9) INIT — registro de eventos y arranque
+   ===================================================================== */
+function bindEvents() {
+  // búsqueda con un pequeño debounce (espera a que termines de tipear)
+  let t;
+  input.addEventListener("input", (e) => {
+    clearTimeout(t);
+    const val = e.target.value;
+    t = setTimeout(() => doSearch(val), 450);
+  });
+  btnClear.addEventListener("click", () => { input.value = ""; doSearch(""); input.focus(); });
+
+  btnMore.addEventListener("click", loadMore);
+  btnRetry.addEventListener("click", () => (favsOnly ? renderFavs() : loadInitial()));
+  favToggle.addEventListener("click", toggleFavView);
+
+  // cerrar modal: botón, backdrop o tecla Escape
+  modal.querySelectorAll("[data-close]").forEach((el) =>
+    el.addEventListener("click", closeModal)
+  );
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) closeModal();
+  });
+}
+
+function init() {
+  bindEvents();
+  updateFavCount();
+  loadInitial();
+}
+
+// arrancamos cuando el DOM está listo
+document.addEventListener("DOMContentLoaded", init);
+
+  </script>
+</body>
+</html>

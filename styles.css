@@ -1,0 +1,375 @@
+/* =====================================================================
+   styles.css — Estilos de la Pokédex
+   Estética: "Pokédex retro" — rojo señal, detalles tipo dispositivo,
+   acentos pixelados (Silkscreen) y cuerpo redondeado (Nunito).
+   ===================================================================== */
+
+/* ---------- Variables de tema ---------- */
+:root {
+  --rojo: #dc0a2d;          /* rojo Pokédex */
+  --rojo-osc: #a80821;
+  --tinta: #1b1b22;         /* texto principal */
+  --papel: #f2f2f4;         /* fondo general */
+  --tarjeta: #ffffff;
+  --borde: #e3e3e8;
+  --sombra: 0 6px 0 rgba(0,0,0,.06), 0 10px 24px rgba(0,0,0,.08);
+  --amarillo: #ffcb05;      /* amarillo Pokémon (estrella favoritos) */
+  --radio: 16px;
+}
+
+/* ---------- Reset mínimo ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--tinta);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(0,0,0,.05) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--papel);
+  min-height: 100vh;
+}
+
+/* =====================================================================
+   HEADER — barra estilo carcasa de Pokédex
+   ===================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, var(--rojo), var(--rojo-osc));
+  border-bottom: 4px solid #7a0517;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+.topbar__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* "lente" grande de la izquierda */
+.lens {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #8ed0ff, #1a78d6 60%, #0b3c75);
+  border: 4px solid #fff;
+  position: relative;
+  flex-shrink: 0;
+}
+.lens__glare {
+  position: absolute;
+  top: 7px; left: 8px;
+  width: 12px; height: 12px;
+  background: rgba(255,255,255,.85);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+/* lucecitas */
+.led { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); flex-shrink: 0; }
+.led--red    { background: #ff5b5b; }
+.led--yellow { background: #ffd24a; }
+.led--green  { background: #58d68d; }
+
+.brand {
+  font-family: "Silkscreen", monospace;
+  color: #fff;
+  margin: 0 0 0 auto;
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.25);
+}
+.brand span { color: var(--amarillo); }
+
+/* =====================================================================
+   CONTROLES — búsqueda + favoritos
+   ===================================================================== */
+.controls {
+  position: sticky;
+  top: 78px;
+  z-index: 15;
+  background: var(--papel);
+  padding: 14px 0;
+}
+.controls__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.search { position: relative; flex: 1; }
+.search__input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 13px 40px 13px 16px;
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  background: #fff;
+  outline: none;
+  transition: box-shadow .15s, transform .05s;
+}
+.search__input:focus { box-shadow: 0 0 0 4px rgba(220,10,45,.18); }
+.search__clear {
+  position: absolute;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  border: 0; background: transparent;
+  font-size: 1.1rem; cursor: pointer;
+  color: #888; padding: 6px;
+}
+
+.favbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: .95rem;
+  padding: 12px 16px;
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .05s, background .15s;
+}
+.favbtn:active { transform: translateY(2px); }
+.favbtn__star { color: #c9c9d2; font-size: 1.1rem; }
+.favbtn[aria-pressed="true"] { background: var(--amarillo); }
+.favbtn[aria-pressed="true"] .favbtn__star { color: var(--tinta); }
+.favbtn__count {
+  background: var(--tinta); color: #fff;
+  border-radius: 999px; padding: 1px 8px;
+  font-size: .8rem; min-width: 22px; text-align: center;
+}
+
+/* =====================================================================
+   CONTENEDOR + GRILLA RESPONSIVE
+   La grilla usa auto-fill + minmax: la cantidad de columnas se ajusta
+   sola al ancho de la pantalla, sin media queries manuales.
+   ===================================================================== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 20px 60px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+/* en pantallas chicas achicamos un poco el mínimo para que entren 2 por fila */
+@media (max-width: 420px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+}
+
+/* =====================================================================
+   TARJETA DE POKÉMON
+   ===================================================================== */
+.card {
+  position: relative;
+  background: var(--tarjeta);
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  padding: 14px 12px 12px;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .12s ease, box-shadow .12s ease;
+  animation: pop .25s ease both;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 rgba(0,0,0,.06), 0 16px 30px rgba(0,0,0,.12); }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+
+/* franja de color suave de fondo según el tipo principal */
+.card__bg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 64%;
+  opacity: .16;
+  z-index: 0;
+}
+.card__num {
+  font-family: "Silkscreen", monospace;
+  font-size: .72rem;
+  color: #9a9aa6;
+  position: relative; z-index: 1;
+}
+.card__img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  position: relative; z-index: 1;
+  image-rendering: auto;
+  transition: transform .15s;
+}
+.card:hover .card__img { transform: scale(1.08); }
+.card__name {
+  text-transform: capitalize;
+  font-weight: 900;
+  font-size: 1.05rem;
+  margin: 4px 0 8px;
+  position: relative; z-index: 1;
+}
+.card__types {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.type {
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
+}
+
+/* estrella de favorito en la tarjeta */
+.card__fav {
+  position: absolute;
+  top: 8px; right: 8px;
+  z-index: 2;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--tinta);
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  color: #c9c9d2;
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: transform .1s, background .15s;
+}
+.card__fav:active { transform: scale(.85); }
+.card__fav.is-fav { background: var(--amarillo); color: var(--tinta); }
+
+/* =====================================================================
+   ESTADOS (cargando / error / vacío)
+   ===================================================================== */
+.state {
+  text-align: center;
+  padding: 50px 20px;
+  color: #555;
+}
+.state__title { font-weight: 900; font-size: 1.25rem; margin: 0 0 6px; }
+.state__msg { margin: 0 0 16px; }
+
+/* spinner con forma de pokébola */
+.pokeball-spinner {
+  width: 56px; height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background:
+    linear-gradient(#ff1f3d 0 50%, #fff 50% 100%);
+  border: 4px solid var(--tinta);
+  position: relative;
+  animation: spin 1s linear infinite;
+}
+.pokeball-spinner::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 50%;
+  height: 4px; background: var(--tinta);
+  transform: translateY(-50%);
+}
+.pokeball-spinner::after {
+  content: "";
+  position: absolute; top: 50%; left: 50%;
+  width: 16px; height: 16px;
+  background: #fff;
+  border: 4px solid var(--tinta);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =====================================================================
+   BOTONES
+   ===================================================================== */
+.btn {
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 12px 22px;
+  border: 3px solid var(--tinta);
+  border-radius: var(--radio);
+  background: var(--rojo);
+  color: #fff;
+  cursor: pointer;
+  transition: transform .05s, filter .15s;
+}
+.btn:active { transform: translateY(2px); }
+.btn:hover { filter: brightness(1.05); }
+.btn--ghost { background: #fff; color: var(--tinta); }
+.loadmore { text-align: center; margin-top: 28px; }
+
+/* =====================================================================
+   MODAL DE DETALLE
+   ===================================================================== */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; }
+/* IMPORTANTE: una regla de display en el CSS pisa al atributo [hidden] del
+   navegador. Sin esto, el modal queda siempre visible (overlay gris que
+   tapa toda la pantalla y bloquea los clics). */
+.modal[hidden] { display: none; }
+.modal__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.modal__card {
+  position: relative;
+  background: #fff;
+  border: 4px solid var(--tinta);
+  border-radius: 22px;
+  width: min(440px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  animation: slideup .25s ease;
+}
+@keyframes slideup { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal__close {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid var(--tinta); background: #fff;
+  font-size: 1rem; cursor: pointer;
+}
+.modal__body { padding: 0; }
+
+.detail__hero {
+  padding: 30px 20px 16px;
+  text-align: center;
+  position: relative;
+}
+.detail__num { font-family: "Silkscreen", monospace; font-size: .85rem; opacity: .7; color: #fff; }
+.detail__img { width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.detail__name { text-transform: capitalize; font-weight: 900; font-size: 1.7rem; color: #fff; margin: 4px 0 10px; text-shadow: 0 2px 3px rgba(0,0,0,.3); }
+.detail__types { display: flex; gap: 8px; justify-content: center; }
+.detail__info { padding: 20px; }
+.detail__desc { font-size: 1.05rem; line-height: 1.5; margin: 0 0 18px; }
+.detail__stats { display: flex; gap: 18px; justify-content: center; border-top: 2px dashed var(--borde); padding-top: 16px; }
+.detail__stat { text-align: center; }
+.detail__stat b { display: block; font-size: 1.2rem; }
+.detail__stat span { font-size: .8rem; color: #888; }
+.detail__favbtn {
+  width: 100%; margin-top: 18px;
+  font-family: inherit; font-weight: 800; font-size: 1rem;
+  padding: 13px; border-radius: var(--radio);
+  border: 3px solid var(--tinta); cursor: pointer;
+  background: #fff; transition: background .15s;
+}
+.detail__favbtn.is-fav { background: var(--amarillo); }
+
+/* spinner chico dentro del modal mientras se busca la descripción */
+.mini-spin {
+  width: 26px; height: 26px; margin: 10px auto;
+  border: 3px solid var(--borde); border-top-color: var(--rojo);
+  border-radius: 50%; animation: spin .8s linear infinite;
+}
